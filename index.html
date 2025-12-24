@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高血壓健康管家 - 專業衛教與紀錄系統</title>
+    <style>
+        :root { --primary: #2A5C82; --secondary: #F39C12; --danger: #c0392b; --warning: #f1c40f; --safe: #27ae60; --light: #f4f7f9; }
+        body { font-family: "Microsoft JhengHei", sans-serif; margin: 0; background: var(--light); font-size: 18px; color: #333; }
+        
+        /* 導覽列 */
+        nav { background: var(--primary); display: flex; justify-content: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        nav button { background: none; border: none; color: white; padding: 15px 20px; font-size: 18px; cursor: pointer; transition: 0.3s; }
+        nav button.active { background: rgba(255,255,255,0.2); border-bottom: 4px solid var(--secondary); font-weight: bold; }
+
+        .container { max-width: 800px; margin: 20px auto; padding: 0 15px; }
+        .page { display: none; animation: fadeIn 0.4s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: white; border-radius: 15px; padding: 25px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        h2 { color: var(--primary); border-left: 6px solid var(--secondary); padding-left: 12px; margin-top: 0; }
+        
+        /* 表單與按鈕 */
+        .input-group { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        input { padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 18px; width: 100%; box-sizing: border-box; }
+        .btn { background: var(--primary); color: white; padding: 15px; border: none; border-radius: 8px; cursor: pointer; width: 100%; font-size: 18px; font-weight: bold; }
+        .btn-delete { background: #eee; color: #666; padding: 5px 10px; border-radius: 5px; font-size: 14px; cursor: pointer; border: none; }
+
+        /* 歷史紀錄表格 */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+        th { background: #eee; padding: 12px; text-align: center; }
+        td { padding: 12px; text-align: center; border-bottom: 1px solid #eee; }
+        
+        /* 衛教內容樣式 */
+        .edu-section { margin-bottom: 30px; line-height: 1.8; }
+        .edu-section h3 { color: var(--primary); background: #eef2f5; padding: 10px; border-radius: 5px; }
+        .highlight-box { background: #fff9e6; border: 1px solid #ffeeba; padding: 15px; border-radius: 8px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <button onclick="showPage('home')" id="btn-home" class="active">🏠 紀錄與分析</button>
+    <button onclick="showPage('history')" id="btn-history">⏳ 歷史查詢</button>
+    <button onclick="showPage('edu')" id="btn-edu">📚 衛教資訊</button>
+</nav>
+
+<div class="container">
+    <div id="home" class="page active">
+        <div class="card">
+            <h2>新紀錄量測</h2>
+            <p>請在平靜狀態下休息5分鐘後測量：</p>
+            <div class="input-group">
+                <div>
+                    <label>收縮壓 (高壓)</label>
+                    <input type="number" id="sys" placeholder="120">
+                </div>
+                <div>
+                    <label>舒張壓 (低壓)</label>
+                    <input type="number" id="dia" placeholder="80">
+                </div>
+            </div>
+            <button onclick="saveRecord()" class="btn" style="background: var(--safe);">儲存紀錄並分析</button>
+            <div id="analysisResult" style="margin-top:20px;"></div>
+        </div>
+    </div>
+
+    <div id="history" class="page">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>歷史紀錄查詢</h2>
+                <button onclick="clearAll()" class="btn-delete">清空所有紀錄</button>
+            </div>
+            <div id="historyTableContainer">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>時間</th>
+                            <th>數值</th>
+                            <th>狀態</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyList"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="edu" class="page">
+        <div class="card">
+            <h2>高血壓保健全攻略</h2>
+            
+            <div class="edu-section">
+                <h3>一、飲食篇：隱形的鹽分</h3>
+                <p><strong>鈉含量換算：</strong> 1茶匙食鹽 = 6公克鹽 = 2400毫克鈉。</p>
+                <div class="highlight-box">
+                    💡 建議 40 歲以上族群每日鈉攝取量應小於 2000 毫克。減少罐頭、加工火腿、泡麵的攝取。
+                </div>
+            </div>
+
+            <div class="edu-section">
+                <h3>二、運動篇：333 原則</h3>
+                <ul>
+                    <li><strong>每週運動 3 次</strong></li>
+                    <li><strong>每次至少 30 分鐘</strong></li>
+                    <li><strong>心跳達到每分鐘 130 下</strong>（或感覺有點喘但還能說話）</li>
+                </ul>
+                <p>適宜運動：快走、游泳、太極拳、慢跑。</p>
+            </div>
+
+            <div class="edu-section">
+                <h3>三、壓力篇：心情也會影響血壓</h3>
+                <p>中高齡族群常面臨職場與家庭雙重壓力。長期焦慮會使交感神經亢進，導致血壓居高不下。</p>
+                <p>建議：每日進行 10 分鐘深呼吸練習，或培養靜坐、聽音樂等愛好。</p>
+            </div>
+
+            <div class="edu-section">
+                <h3>四、併發症預防</h3>
+                <p>血壓控制不佳可能導致：</p>
+                <ul>
+                    <li>🧠 腦中風（突發性口齒不清、手腳無力）</li>
+                    <li>🫀 心肌梗塞（胸悶、胸痛）</li>
+                    <li>👁️ 視網膜病變（視力模糊）</li>
+                    <li>🧬 慢性腎臟病</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 初始化
+    document.addEventListener('DOMContentLoaded', displayRecords);
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        document.getElementById('btn-' + pageId).classList.add('active');
+        if(pageId === 'history') displayRecords();
+    }
+
+    function saveRecord() {
+        const sys = parseInt(document.getElementById('sys').value);
+        const dia = parseInt(document.getElementById('dia').value);
+        if(!sys || !dia) { alert("請輸入數值"); return; }
+
+        let status = "";
+        let color = "";
+        if(sys < 120 && dia < 80) { status = "安全"; color = "var(--safe)"; }
+        else if(sys >= 140 || dia >= 90) { status = "危險"; color = "var(--danger)"; }
+        else { status = "警惕"; color = "var(--secondary)"; }
+
+        const record = {
+            id: Date.now(),
+            time: new Date().toLocaleString('zh-TW', { hour12: false }),
+            val: `${sys}/${dia}`,
+            status: status,
+            color: color
+        };
+
+        let records = JSON.parse(localStorage.getItem('bpRecords') || '[]');
+        records.unshift(record);
+        localStorage.setItem('bpRecords', JSON.stringify(records));
+
+        // 顯示分析結果
+        const resDiv = document.getElementById('analysisResult');
+        resDiv.innerHTML = `
+            <div style="background:${color}; color:white; padding:15px; border-radius:8px;">
+                <strong>分析結果：${status}</strong><br>
+                您的血壓為 ${sys}/${dia} mmHg。${status === '安全' ? '請繼續保持！' : '請注意飲食並諮詢醫師。'}
+            </div>
+        `;
+        
+        document.getElementById('sys').value = '';
+        document.getElementById('dia').value = '';
+    }
+
+    function displayRecords() {
+        const records = JSON.parse(localStorage.getItem('bpRecords') || '[]');
+        const list = document.getElementById('historyList');
+        list.innerHTML = records.map(r => `
+            <tr>
+                <td style="font-size:14px;">${r.time}</td>
+                <td><b>${r.val}</b></td>
+                <td style="color:${r.color}; font-weight:bold;">${r.status}</td>
+            </tr>
+        `).join('');
+        
+        if(records.length === 0) {
+            list.innerHTML = '<tr><td colspan="3">尚無紀錄</td></tr>';
+        }
+    }
+
+    function clearAll() {
+        if(confirm("確定要刪除所有紀錄嗎？此動作無法復原。")) {
+            localStorage.removeItem('bpRecords');
+            displayRecords();
+        }
+    }
+</script>
+
+</body>
+</html>
